@@ -1,0 +1,55 @@
+@HostAddress = http://localhost:5121
+
+### 1. Listar todos os pedidos registrados no MySQL
+GET {{HostAddress}}/api/orders
+Accept: application/json
+
+### 2. Criar Novo Pedido (Fluxo Assíncrono via RabbitMQ + Persistência MySQL)
+# Retorna HTTP 201 imediatamente com Status: "Pending" e publica o evento no RabbitMQ
+POST {{HostAddress}}/api/orders
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerName": "Joao Marcelo",
+  "customerEmail": "joao.marcelo@exemplo.com",
+  "customerPhone": "+55 11 99999-8888",
+  "items": [
+    {
+      "productId": "PROD-101",
+      "productName": "Monitor Gamer UltraWide 34\"",
+      "quantity": 1,
+      "unitPrice": 2499.90
+    },
+    {
+      "productId": "PROD-202",
+      "productName": "Headset Sem Fio 7.1",
+      "quantity": 1,
+      "unitPrice": 499.00
+    }
+  ]
+}
+
+### 3. Consultar Pedido por ID (Substitua pelo ID gerado acima após 2 segundos para ver o status "Approved")
+GET {{HostAddress}}/api/orders/8e3592d0-95a8-437d-b88a-ab5b50eb6ea8
+Accept: application/json
+
+### 4. Simulação Síncrona (Sem Mensageria - Para comparação de performance)
+# Observe que esta requisição demora ~3.5 segundos bloqueando a thread HTTP
+POST {{HostAddress}}/api/orders/sync-simulation
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerName": "Ana Paula",
+  "customerEmail": "ana.paula@exemplo.com",
+  "customerPhone": "+55 21 97777-6666",
+  "items": [
+    {
+      "productId": "PROD-303",
+      "productName": "Notebook Core i7 32GB",
+      "quantity": 1,
+      "unitPrice": 5200.00
+    }
+  ]
+}
